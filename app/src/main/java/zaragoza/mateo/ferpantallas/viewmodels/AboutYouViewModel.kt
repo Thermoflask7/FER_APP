@@ -107,6 +107,7 @@ class AboutYouViewModel(application: Application) : AndroidViewModel(application
         const val NOTICES_KEY = "avisos"
 
         val DEFAULT_NOTICES = setOf(
+            NoticeCategory.CONVOCATORIAS,
             NoticeCategory.RENOVACION,
             NoticeCategory.EVENTOS_SOCIALES,
             NoticeCategory.ANUNCIOS,
