@@ -37,7 +37,7 @@
     <string name="ajustes_apariencia">Apariencia</string>
     <string name="tema_claro">Claro</string>
     <string name="tema_oscuro">Oscuro</string>
-    <string name="tema_sistema">Igual que el teléfono</string>
+    <string name="tema_sistema">Sistema</string>
     <string name="ajustes_accesibilidad">Accesibilidad</string>
     <string name="ajustes_tamano_texto">Tamaño del texto</string>
     <string name="tamano_normal">Normal</string>
@@ -86,7 +86,7 @@
     <string name="posts_load_error">No se pudieron cargar las publicaciones</string>
     <string name="events_load_error">No se pudieron cargar los eventos</string>
     <string name="post_not_found">Publicación no encontrada</string>
-    <string name="post_date_pattern">dd \'de\' MMMM</string>
+    <string name="post_date_pattern">d \'de\' MMMM \'de\' yyyy</string>
     <string name="post_date_edited">%1$s · editado</string>
     <string name="post_link_fallback">Enlace</string>
     <string name="post_file_fallback">Archivo</string>
