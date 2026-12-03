@@ -101,12 +101,21 @@ fun PostDetailContent(
         formattedDate
     }
 
+    val shareText = remember(post) {
+        buildString {
+            appendLine(post.title)
+            appendLine()
+            appendLine(post.description)
+            appendLine()
+        }
+    }
+
     DetailLayout(
         imageUrl = post.thumbnail,
         imageDescription = post.title,
+        shareText = shareText,
         liked = post.hasLiked,
         onBack = onBack,
-        onShareClick = onShareClick,
         onLikeClick = onLikeClick
     ) {
         Column {

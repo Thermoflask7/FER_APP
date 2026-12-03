@@ -164,12 +164,29 @@ fun EventDetailContent(
     val eventDayFormatter = remember(eventDatePattern) {
         DateTimeFormatter.ofPattern(eventDatePattern, SpanishLocale)
     }
+
+    val dateLabel = event.dateTime.format(eventDayFormatter)
+        .replaceFirstChar { it.uppercase() }
+    val timeLabel = event.timeLabel()
+
+    val shareText = remember(event, dateLabel, timeLabel) {
+        buildString {
+            appendLine(event.title)
+            appendLine()
+            appendLine(event.description)
+            appendLine()
+            appendLine(event.location)
+            appendLine(dateLabel)
+            append(timeLabel)
+        }
+    }
+
     DetailLayout(
         imageUrl = event.photo,
         imageDescription = event.title,
+        shareText = shareText,
         liked = event.hasLiked,
         onBack = onBack,
-        onShareClick = onShareClick,
         onLikeClick = onLikeClick
     ) {
         Row(

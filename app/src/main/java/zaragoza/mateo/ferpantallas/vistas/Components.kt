@@ -1,7 +1,10 @@
 package zaragoza.mateo.ferpantallas.vistas
 
 import android.content.Context
+import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +48,7 @@ import zaragoza.mateo.ferpantallas.R
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
@@ -76,31 +81,37 @@ internal fun UriHandler.openSafely(context: Context, url: String) {
 @Composable
 internal fun CircleIconButton(
     imageVector: ImageVector,
-    contentDescription: String,
+    contentDescription: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 44.dp,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    tint: Color = MaterialTheme.colorScheme.secondary,
-    borderColor: Color? = null
+    tint: Color = MaterialTheme.colorScheme.secondary
 ) {
+    val animatedContainer by animateColorAsState(
+        targetValue = containerColor,
+        animationSpec = tween(200),
+        label = "circleButtonContainer"
+    )
+    val animatedTint by animateColorAsState(
+        targetValue = tint,
+        animationSpec = tween(200),
+        label = "circleButtonTint"
+    )
+
     Box(
         modifier = modifier
             .size(size)
-            .shadow(if (borderColor == null) 3.dp else 0.dp, CircleShape)
+            .shadow(3.dp, CircleShape)
+            .background(animatedContainer, CircleShape)
             .clip(CircleShape)
-            .background(containerColor)
-            .then(
-                if (borderColor != null) Modifier.border(1.dp, borderColor, CircleShape) else Modifier
-            )
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = imageVector,
             contentDescription = contentDescription,
-            tint = tint,
-            modifier = Modifier.size(size * 0.55f)
+            tint = animatedTint
         )
     }
 }
@@ -181,18 +192,28 @@ internal fun NotFoundMessage(text: String, onBack: () -> Unit) {
     }
 }
 
+
 @Composable
 internal fun DetailLayout(
     imageUrl: String?,
     imageDescription: String?,
+    shareText: String,
     liked: Boolean,
     onBack: () -> Unit,
-    onShareClick: () -> Unit,
     onLikeClick: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val context = LocalContext.current
     val hasImage = !imageUrl.isNullOrBlank()
     val sheetTop = if (hasImage) 360.dp else 130.dp
+
+    val onShareClick = {
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+        context.startActivity(Intent.createChooser(sendIntent, null))
+    }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -209,7 +230,7 @@ internal fun DetailLayout(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(sheetTop + 40.dp)
-                    .graphicsLayer { alpha = 0.5f }
+                    .graphicsLayer { alpha = 0.7f }
             )
         }
 
@@ -218,33 +239,30 @@ internal fun DetailLayout(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            Box(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(sheetTop)
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
+                CircleIconButton(
+                    imageVector = Icons.Default.ChevronLeft,
+                    contentDescription = stringResource(R.string.cd_go_back),
+                    onClick = onBack
+                )
+
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     CircleIconButton(
-                        imageVector = Icons.Default.ChevronLeft,
-                        contentDescription = stringResource(R.string.cd_go_back),
-                        onClick = onBack
+                        imageVector = Icons.Default.Share,
+                        contentDescription = stringResource(R.string.cd_share),
+                        onClick = onShareClick
                     )
-
-                }
-
-                if (hasImage) {
                     LikeCircleButton(
                         liked = liked,
-                        onClick = onLikeClick,
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(end = 20.dp, bottom = 28.dp)
+                        onClick = onLikeClick
                     )
                 }
             }
