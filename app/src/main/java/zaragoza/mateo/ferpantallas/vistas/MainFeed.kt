@@ -186,9 +186,11 @@ fun LikesScreen(
     val likedEvents by eventViewModel.likedEvents.collectAsStateWithLifecycle()
     val postsLoading by postViewModel.isLoading.collectAsStateWithLifecycle()
     val eventsLoading by eventViewModel.isLoading.collectAsStateWithLifecycle()
+    var query by rememberSaveable { mutableStateOf("") }
 
-    val items = remember(likedPosts, likedEvents) {
+    val items = remember(likedPosts, likedEvents, query) {
         buildFeedItems(likedPosts, likedEvents)
+            .filter { it.matches(query) }
     }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -199,15 +201,25 @@ fun LikesScreen(
             onPostLike = postViewModel::toggleLike,
             onEventLike = eventViewModel::toggleLike,
             isLoading = (postsLoading || eventsLoading) && items.isEmpty(),
-            emptyMessage = stringResource(R.string.likes_empty),
+            emptyMessage = if (query.isBlank()) {
+                stringResource(R.string.likes_empty)
+            } else {
+                stringResource(R.string.feed_no_results, query)
+            },
             modifier = Modifier.weight(1f),
             header = {
-                Text(
-                    text = stringResource(R.string.likes_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(vertical = 12.dp)
-                )
+                Column {
+                    Text(
+                        text = stringResource(R.string.likes_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(vertical = 12.dp)
+                    )
+                    SearchField(
+                        query = query,
+                        onQueryChange = { query = it }
+                    )
+                }
             },
             bottomPadding = bottomPadding
         )
