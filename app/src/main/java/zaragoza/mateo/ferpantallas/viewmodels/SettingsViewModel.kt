@@ -45,7 +45,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
 
     private companion object {
-        // AboutYouViewModel stores profile and level in this same file.
         const val PREFS_FILE = "ajustes"
         const val THEME_KEY = "tema"
         const val TEXT_SIZE_KEY = "tamano_texto"

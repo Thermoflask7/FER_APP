@@ -21,6 +21,7 @@ import zaragoza.mateo.ferpantallas.vistas.AppFrame
 
 class MainActivity : ComponentActivity() {
     private var openPostDocumentId by mutableStateOf<String?>(null)
+    private var openEventDocumentId by mutableStateOf<String?>(null)
 
     @android.annotation.SuppressLint("InvalidFragmentVersionForActivityResult")
     private val notifPermissions =
@@ -30,13 +31,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         android.util.Log.d("FCM", "2. onCreate postId=${intent?.getStringExtra("postId")} restored=${savedInstanceState != null}")
         openPostDocumentId = intent?.getStringExtra("postId")
+        openEventDocumentId = intent?.getStringExtra("eventId")
         intent?.removeExtra("postId")
+        intent?.removeExtra("eventId")
 
         NotifService.createChannel(this)
         if (Build.VERSION.SDK_INT >= 33) {
             notifPermissions.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }
-        FirebaseMessaging.getInstance().subscribeToTopic("posts")
+        FirebaseMessaging.getInstance().unsubscribeFromTopic("posts")
 
         enableEdgeToEdge()
         setContent {
@@ -53,6 +56,8 @@ class MainActivity : ComponentActivity() {
                 AppFrame(
                     openPostDocumentId = openPostDocumentId,
                     onOpenPostHandled = { openPostDocumentId = null },
+                    openEventDocumentId = openEventDocumentId,
+                    onOpenEventHandled = { openEventDocumentId = null },
                 )
             }
         }
@@ -61,7 +66,9 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra("postId")?.let { openPostDocumentId = it }
+        intent.getStringExtra("eventId")?.let { openEventDocumentId = it }
         intent.removeExtra("postId")
+        intent.removeExtra("eventId")
         setIntent(intent)
     }
 }

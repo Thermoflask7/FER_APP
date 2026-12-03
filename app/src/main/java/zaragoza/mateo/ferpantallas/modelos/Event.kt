@@ -4,6 +4,7 @@ import java.time.LocalDateTime
 
 data class Event(
     val id: Int,
+    val documentId: String? = null,
     val title: String,
     val description: String,
     val location: String,

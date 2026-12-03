@@ -113,6 +113,7 @@ fun EventDto.toModel(): Event? {
 
     return Event(
         id = eventId,
+        documentId = documentId,
         title = eventTitle,
         description = description.orEmpty(),
         location = location.orEmpty(),
