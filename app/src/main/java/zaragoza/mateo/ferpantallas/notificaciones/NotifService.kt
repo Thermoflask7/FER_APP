@@ -17,7 +17,7 @@ import zaragoza.mateo.ferpantallas.R
 class NotifService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         android.util.Log.d("FCM", "1. Service received data=${message.data} notif=${message.notification?.title}")
-        val title = message.data["title"] ?: message.notification?.title ?: "Nueva publicacion"
+        val title = message.data["title"] ?: message.notification?.title ?: "Nueva publicación"
         val body = message.data["body"] ?: message.notification?.body ?: ""
         showNotification(this, title, body, message.data["postId"])
     }
@@ -28,7 +28,7 @@ class NotifService : FirebaseMessagingService() {
         fun createChannel(context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channel = NotificationChannel(CHANNEL_ID, "Publicaciones",
-                    NotificationManager.IMPORTANCE_DEFAULT)
+                    NotificationManager.IMPORTANCE_HIGH)
                 val manager = context.getSystemService(NotificationManager::class.java)
                 manager.createNotificationChannel(channel)
             }
