@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +24,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -215,13 +219,24 @@ internal fun DetailLayout(
         context.startActivity(Intent.createChooser(sendIntent, null))
     }
 
+    // Buttons row: status bar + 12.dp padding + 44.dp buttons.
+    // The sheet stops `gapBelowButtons` under them.
+    val buttonSize = 44.dp
+    val buttonsVerticalPadding = 12.dp
+    val gapBelowButtons = 12.dp
+    val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val clipTop: Dp = statusBarHeight + buttonsVerticalPadding + buttonSize + gapBelowButtons
+
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(DetailBackground)
     ) {
-        val minSheetHeight = maxHeight - sheetTop
+        // Distance from where the scroll area starts to where the sheet rests
+        val spacerHeight = (sheetTop - clipTop).coerceAtLeast(0.dp)
+        val minSheetHeight = maxHeight - clipTop - spacerHeight
 
+        // Fixed image
         if (hasImage) {
             AsyncImage(
                 model = imageUrl,
@@ -234,38 +249,16 @@ internal fun DetailLayout(
             )
         }
 
+        // Scroll area: starts below the buttons, the sheet is clipped at its top edge
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(top = clipTop)
+                .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
                 .verticalScroll(rememberScrollState())
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(sheetTop)
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                CircleIconButton(
-                    imageVector = Icons.Default.ChevronLeft,
-                    contentDescription = stringResource(R.string.cd_go_back),
-                    onClick = onBack
-                )
-
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CircleIconButton(
-                        imageVector = Icons.Default.Share,
-                        contentDescription = stringResource(R.string.cd_share),
-                        onClick = onShareClick
-                    )
-                    LikeCircleButton(
-                        liked = liked,
-                        onClick = onLikeClick
-                    )
-                }
-            }
+            // Transparent gap so the image shows through until the sheet starts
+            Spacer(Modifier.height(spacerHeight))
 
             Column(
                 modifier = Modifier
@@ -280,6 +273,35 @@ internal fun DetailLayout(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 content = content
             )
+        }
+
+        // Fixed buttons, drawn on top
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = buttonsVerticalPadding),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top
+        ) {
+            CircleIconButton(
+                imageVector = Icons.Default.ChevronLeft,
+                contentDescription = stringResource(R.string.cd_go_back),
+                onClick = onBack
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CircleIconButton(
+                    imageVector = Icons.Default.Share,
+                    contentDescription = stringResource(R.string.cd_share),
+                    onClick = onShareClick
+                )
+                LikeCircleButton(
+                    liked = liked,
+                    onClick = onLikeClick
+                )
+            }
         }
     }
 }

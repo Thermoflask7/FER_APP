@@ -1,5 +1,6 @@
 package zaragoza.mateo.ferpantallas.vistas
 
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -170,6 +171,16 @@ fun PostDetailContent(
     }
 }
 
+private fun youTubeThumbnail(link: String): String? {
+    val uri = Uri.parse(link.trim())
+    val host = uri.host
+    val id = when {
+        host == "youtu.be" -> uri.lastPathSegment
+        host?.endsWith("youtube.com") == true -> uri.getQueryParameter("v")
+        else -> null
+    }
+    return if (id.isNullOrEmpty()) null else "https://img.youtube.com/vi/$id/hqdefault.jpg"
+}
 @Composable
 internal fun PostAttachmentItem(
     attachment: PostAttachment,
@@ -198,16 +209,19 @@ internal fun PostAttachmentItem(
             )
         }
 
+
         is PostAttachment.Video -> {
+            val thumbnail = attachment.thumbnailUrl ?: youTubeThumbnail(attachment.url)
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(3f / 4f)
+                    .aspectRatio(16f / 9f)
                     .clip(mediaShape)
                     .background(Color(0xFF1A1A1A))
                     .clickable { onClick(attachment.url) }
             ) {
-                attachment.thumbnailUrl?.let {
+                thumbnail?.let {
                     AsyncImage(
                         model = it,
                         contentDescription = stringResource(R.string.cd_video_thumbnail),

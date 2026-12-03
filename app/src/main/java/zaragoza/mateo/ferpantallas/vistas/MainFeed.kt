@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -45,7 +46,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import zaragoza.mateo.ferpantallas.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -107,7 +110,8 @@ fun MainFeed(
     eventViewModel: EventVM = viewModel(),
     onPostClick: (Int) -> Unit = {},
     onEventClick: (Int) -> Unit = {},
-    profile: UserProfile = UserProfile()
+    profile: UserProfile = UserProfile(),
+    bottomPadding: Dp = 0.dp,
 ) {
     val posts by postViewModel.posts.collectAsStateWithLifecycle()
     val events by eventViewModel.events.collectAsStateWithLifecycle()
@@ -125,20 +129,6 @@ fun MainFeed(
     val loading = postsLoading || eventsLoading
 
     Column(modifier = modifier.fillMaxSize()) {
-        SearchField(
-            query = query,
-            onQueryChange = { query = it }
-        )
-
-        if (error != null && items.isNotEmpty()) {
-            Text(
-                text = error,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
-            )
-        }
-
         PullToRefreshBox(
             isRefreshing = loading,
             onRefresh = {
@@ -160,7 +150,24 @@ fun MainFeed(
                     query.isBlank() -> stringResource(R.string.feed_empty)
                     else -> stringResource(R.string.feed_no_results, query)
                 },
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                header = {
+                    Column {
+                        SearchField(
+                            query = query,
+                            onQueryChange = { query = it }
+                        )
+                        if (error != null && items.isNotEmpty()) {
+                            Text(
+                                text = error,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(vertical = 4.dp)
+                            )
+                        }
+                    }
+                },
+                bottomPadding = bottomPadding
             )
         }
     }
@@ -172,7 +179,8 @@ fun LikesScreen(
     postViewModel: PostVM = viewModel(),
     eventViewModel: EventVM = viewModel(),
     onPostClick: (Int) -> Unit = {},
-    onEventClick: (Int) -> Unit = {}
+    onEventClick: (Int) -> Unit = {},
+    bottomPadding: Dp = 0.dp,
 ) {
     val likedPosts by postViewModel.likedPosts.collectAsStateWithLifecycle()
     val likedEvents by eventViewModel.likedEvents.collectAsStateWithLifecycle()
@@ -184,13 +192,6 @@ fun LikesScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        Text(
-            text = stringResource(R.string.likes_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
-        )
-
         FeedList(
             items = items,
             onPostClick = onPostClick,
@@ -199,7 +200,16 @@ fun LikesScreen(
             onEventLike = eventViewModel::toggleLike,
             isLoading = (postsLoading || eventsLoading) && items.isEmpty(),
             emptyMessage = stringResource(R.string.likes_empty),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
+            header = {
+                Text(
+                    text = stringResource(R.string.likes_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(vertical = 12.dp)
+                )
+            },
+            bottomPadding = bottomPadding
         )
     }
 }
@@ -215,7 +225,7 @@ private fun SearchField(
         onValueChange = onQueryChange,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .padding(vertical = 8.dp)
             .shadow(4.dp, RoundedCornerShape(50)),
         singleLine = true,
         shape = RoundedCornerShape(50),
@@ -254,24 +264,35 @@ internal fun FeedList(
     onEventLike: (Int) -> Unit,
     emptyMessage: String,
     isLoading: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null,
+    bottomPadding: Dp = 0.dp,
 ) {
     if (items.isEmpty()) {
-        Box(
+        Column(
             modifier = modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-            contentAlignment = Alignment.Center
+                .verticalScroll(rememberScrollState())
         ) {
-            if (isLoading) {
-                CircularProgressIndicator()
-            } else {
-                Text(
-                    text = emptyMessage,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.secondary,
-                    textAlign = TextAlign.Center
-                )
+            if (header != null) {
+                Box(Modifier.padding(horizontal = 20.dp)) { header() }
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 40.dp, start = 24.dp, end = 24.dp),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator()
+                } else {
+                    Text(
+                        text = emptyMessage,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.secondary,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
     } else {
@@ -281,10 +302,13 @@ internal fun FeedList(
                 start = 20.dp,
                 end = 20.dp,
                 top = 4.dp,
-                bottom = 20.dp
+                bottom = 20.dp + bottomPadding
             ),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
+            if (header != null) {
+                item(key = "header") { header() }
+            }
             items(
                 items = items,
                 key = { it.id }
@@ -306,7 +330,6 @@ internal fun FeedList(
         }
     }
 }
-
 @Composable
 fun PostCard(
     post: Post,
@@ -362,7 +385,10 @@ private fun FeedCard(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column {
             if (hasImage) {
@@ -371,10 +397,11 @@ private fun FeedCard(
                         model = imageUrl,
                         contentDescription = title,
                         contentScale = ContentScale.Crop,
+                        alignment = Alignment.TopCenter,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .aspectRatio(1.6f)
-                            .background(Color(0xFFE3E3EA))
+                            .height(180.dp)
+                            .background(Color.Gray.copy(alpha = 0.15f))
                     )
 
                     if (badge != null) {
@@ -394,6 +421,7 @@ private fun FeedCard(
                     LikeCircleButton(
                         liked = liked,
                         onClick = onLikeClick,
+                        size = 48.dp,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .padding(12.dp)
@@ -401,41 +429,27 @@ private fun FeedCard(
                 }
             }
 
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 18.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.Top
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    if (!title.isNullOrBlank()) {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-
-                    if (!description.isNullOrBlank()) {
-                        Text(
-                            text = description,
-                            style = MaterialTheme.typography.bodyLarge,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+                if (!title.isNullOrBlank()) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
 
-                if (!hasImage) {
-                    LikeCircleButton(
-                        liked = liked,
-                        onClick = onLikeClick,
-                        size = 40.dp
+                if (!description.isNullOrBlank()) {
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }

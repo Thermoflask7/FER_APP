@@ -1,4 +1,4 @@
-    package zaragoza.mateo.ferpantallas.vistas
+package zaragoza.mateo.ferpantallas.vistas
 
 import android.app.Activity
 import android.content.Context
@@ -8,9 +8,14 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -24,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
@@ -76,79 +82,103 @@ fun AppFrame(
         }
     }
     SystemBarIcons(destination = destination, theme = settingsViewModel.theme)
-    Column(
+
+    // Space the bottom bar occupies (pill + its padding + system navigation bar)
+    val barSpace = 96.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .then(insetsFor(destination)),
+            .background(MaterialTheme.colorScheme.background),
     ) {
-        if (destination.showsHeader) {
-            FerHeader()
-        }
-        Box(
+        Column(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
+                .fillMaxSize()
+                .then(insetsFor(destination)),
         ) {
-            when (destination) {
-                Destination.BIENVENIDA -> Welcome(
-                    onContinue = { profile, level ->
-                        aboutYouViewModel.saveWelcome(profile, level)
-                        destination = Destination.FEED
-                    },
-                )
-                Destination.FEED -> MainFeed(
-                    profile = UserProfile(
-                        audience = aboutYouViewModel.profile.slug,
-                        level = aboutYouViewModel.level.slug,
+            if (destination.showsHeader) {
+                FerHeader()
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .then(
+                        // Screens that don't scroll behind the bar yet: keep their content above it
+                        if (destination == Destination.PREGUNTAS || destination == Destination.AJUSTES) {
+                            Modifier.padding(bottom = barSpace)
+                        } else {
+                            Modifier
+                        },
                     ),
-                    onPostClick = { id ->
-                        detailOrigin = Destination.FEED.name
-                        postId = id
-                        postDocumentId = null
-                        destination = Destination.POST_DETAIL
-                    },
-                    onEventClick = { id ->
-                        detailOrigin = Destination.FEED.name
-                        eventId = id
-                        destination = Destination.EVENT_DETAIL
-                    },
-                )
-                Destination.LIKED -> LikesScreen(
-                    onPostClick = { id ->
-                        detailOrigin = Destination.LIKED.name
-                        postId = id
-                        postDocumentId = null
-                        destination = Destination.POST_DETAIL
-                    },
-                    onEventClick = { id ->
-                        detailOrigin = Destination.LIKED.name
-                        eventId = id
-                        destination = Destination.EVENT_DETAIL
-                    },
-                )
-                Destination.POST_DETAIL -> PostDetailScreen(
-                    postId = postId,
-                    documentId = postDocumentId,
-                    onBack = { destination = Destination.valueOf(detailOrigin) },
-                )
-                Destination.EVENT_DETAIL -> EventDetailScreen(
-                    eventId = eventId,
-                    onBack = { destination = Destination.valueOf(detailOrigin) },
-                )
-                Destination.PREGUNTAS -> Faq()
-                Destination.AJUSTES -> Settings(onAboutYou = { destination = Destination.SOBRE_TI })
-                Destination.SOBRE_TI -> AboutYou(onBack = { destination = Destination.AJUSTES })
+            ) {
+                when (destination) {
+                    Destination.BIENVENIDA -> Welcome(
+                        onContinue = { profile, level ->
+                            aboutYouViewModel.saveWelcome(profile, level)
+                            destination = Destination.FEED
+                        },
+                    )
+                    Destination.FEED -> MainFeed(
+                        profile = UserProfile(
+                            audience = aboutYouViewModel.profile.slug,
+                            level = aboutYouViewModel.level.slug,
+                        ),
+                        bottomPadding = barSpace,
+                        onPostClick = { id ->
+                            detailOrigin = Destination.FEED.name
+                            postId = id
+                            postDocumentId = null
+                            destination = Destination.POST_DETAIL
+                        },
+                        onEventClick = { id ->
+                            detailOrigin = Destination.FEED.name
+                            eventId = id
+                            destination = Destination.EVENT_DETAIL
+                        },
+                    )
+                    Destination.LIKED -> LikesScreen(
+                        bottomPadding = barSpace,
+                        onPostClick = { id ->
+                            detailOrigin = Destination.LIKED.name
+                            postId = id
+                            postDocumentId = null
+                            destination = Destination.POST_DETAIL
+                        },
+                        onEventClick = { id ->
+                            detailOrigin = Destination.LIKED.name
+                            eventId = id
+                            destination = Destination.EVENT_DETAIL
+                        },
+                    )
+                    Destination.POST_DETAIL -> PostDetailScreen(
+                        postId = postId,
+                        documentId = postDocumentId,
+                        onBack = { destination = Destination.valueOf(detailOrigin) },
+                    )
+                    Destination.EVENT_DETAIL -> EventDetailScreen(
+                        eventId = eventId,
+                        onBack = { destination = Destination.valueOf(detailOrigin) },
+                    )
+                    Destination.PREGUNTAS -> Faq()
+                    Destination.AJUSTES -> Settings(onAboutYou = { destination = Destination.SOBRE_TI })
+                    Destination.SOBRE_TI -> AboutYou(onBack = { destination = Destination.AJUSTES })
+                }
             }
         }
+
         if (destination.showsBottomBar) {
+            BottomFade(Modifier.align(Alignment.BottomCenter))
             BottomBar(
                 destination = destination,
                 onFeed = { destination = Destination.FEED },
                 onLiked = { destination = Destination.LIKED },
                 onFaq = { destination = Destination.PREGUNTAS },
                 onSettings = { destination = Destination.AJUSTES },
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(16.dp),
             )
         }
     }
@@ -181,6 +211,14 @@ private fun insetsFor(destination: Destination): Modifier {
         destination == Destination.EVENT_DETAIL
     ) {
         return Modifier
+    }
+    if (destination.showsBottomBar) {
+        // No bottom inset: content runs behind the bar, the bar handles the nav bar inset itself
+        return Modifier
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+            )
+            .imePadding()
     }
     return Modifier
         .windowInsetsPadding(WindowInsets.safeDrawing)

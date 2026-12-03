@@ -30,12 +30,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import zaragoza.mateo.ferpantallas.R
 import zaragoza.mateo.ferpantallas.modelos.Destination
@@ -131,4 +133,24 @@ private fun BarIcon(
                 .background(if (isSelected) tint else Color.Transparent),
         )
     }
+}
+
+@Composable
+fun BottomFade(
+    modifier: Modifier = Modifier,
+    height: Dp = 180.dp
+) {
+    val bg = MaterialTheme.colorScheme.background
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height)
+            .background(
+                Brush.verticalGradient(
+                    0.3f to Color.Transparent,
+                    0.55f to bg.copy(alpha = 0.85f),
+                    1f to bg
+                )
+            )
+    )
 }

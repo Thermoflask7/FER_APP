@@ -14,10 +14,30 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowCompat
-import zaragoza.mateo.ferpantallas.R
+
+// Same values as the iOS AppTheme
+private val AccentBlue = Color(0xFF1F4094)
+private val DestructiveText = Color(0xFFC72929)
+
+private val BackgroundLight = Color(0xFFF7F7FA)
+private val BackgroundDark = Color(0xFF0F121C)
+
+private val SurfaceLight = Color.White
+private val SurfaceDark = Color(0xFF1C1F2E)
+
+private val TextPrimaryLight = Color(0xFF141724)
+private val TextPrimaryDark = Color.White
+
+private val TextSecondaryLight = Color(0xFF141724).copy(alpha = 0.6f)
+private val TextSecondaryDark = Color.White.copy(alpha = 0.7f)
+
+private val ChoiceOffLight = Color(0xFFBDBDBD)
+private val ChoiceOffDark = Color(0xFF6B6B6B)
+
+private val BorderLight = Color.Black.copy(alpha = 0.1f)
+private val BorderDark = Color.White.copy(alpha = 0.15f)
 
 @Composable
 fun FERPantallasTheme(
@@ -25,37 +45,51 @@ fun FERPantallasTheme(
     textScale: Float = 1f,
     content: @Composable () -> Unit,
 ) {
-    val accent = colorResource(R.color.fer_blue)
-    val background = colorResource(R.color.fer_background)
-    val textGray = colorResource(R.color.fer_text_gray)
-    val lightGray = colorResource(R.color.fer_light_gray)
-    val brightBlue = colorResource(R.color.fer_bright_blue)
-
     val colorScheme = if (darkTheme) {
         darkColorScheme(
-            primary = brightBlue,
+            primary = AccentBlue,
             onPrimary = Color.White,
-            secondary = lightGray,
-            tertiary = lightGray,
+            secondary = TextSecondaryDark,
+            onSecondary = Color.White,
+            tertiary = TextSecondaryDark,
+            onTertiary = Color.White,
+            error = DestructiveText,
+            onError = Color.White,
+            background = BackgroundDark,
+            onBackground = TextPrimaryDark,
+            surface = SurfaceDark,
+            onSurface = TextPrimaryDark,
+            onSurfaceVariant = TextSecondaryDark,
+            surfaceVariant = SurfaceDark,
+            surfaceContainer = SurfaceDark,
+            surfaceContainerLow = SurfaceDark,
+            surfaceContainerHigh = SurfaceDark,
+            surfaceContainerHighest = SurfaceDark,
+            outline = ChoiceOffDark,
+            outlineVariant = BorderDark,
         )
     } else {
         lightColorScheme(
-            primary = accent,
+            primary = AccentBlue,
             onPrimary = Color.White,
-            secondary = textGray,
+            secondary = TextSecondaryLight,
             onSecondary = Color.White,
-            tertiary = lightGray,
+            tertiary = TextSecondaryLight,
             onTertiary = Color.White,
-            background = background,
-            onBackground = textGray,
-            surface = Color.White,
-            onSurface = textGray,
-            onSurfaceVariant = textGray,
-            surfaceVariant = Color.White,
-            surfaceContainer = Color.White,
-            surfaceContainerLow = Color.White,
-            surfaceContainerHigh = Color.White,
-            surfaceContainerHighest = Color.White,
+            error = DestructiveText,
+            onError = Color.White,
+            background = BackgroundLight,
+            onBackground = TextPrimaryLight,
+            surface = SurfaceLight,
+            onSurface = TextPrimaryLight,
+            onSurfaceVariant = TextSecondaryLight,
+            surfaceVariant = SurfaceLight,
+            surfaceContainer = SurfaceLight,
+            surfaceContainerLow = SurfaceLight,
+            surfaceContainerHigh = SurfaceLight,
+            surfaceContainerHighest = SurfaceLight,
+            outline = ChoiceOffLight,
+            outlineVariant = BorderLight,
         )
     }
 
