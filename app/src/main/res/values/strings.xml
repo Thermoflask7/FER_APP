@@ -91,7 +91,7 @@
     <string name="post_link_fallback">Enlace</string>
     <string name="post_file_fallback">Archivo</string>
     <string name="file_size_kb">%1$d KB</string>
-    <string name="event_not_found">Evento no encontrado</string>
+    <string name="event_not_found">No se encontró el evento</string>
     <string name="event_description">Descripción</string>
     <string name="event_details">Detalles</string>
     <string name="event_date">Fecha</string>
@@ -108,6 +108,8 @@
     <string name="time_am">am</string>
     <string name="time_pm">pm</string>
     <string name="action_sharing">Compartiendo...</string>
+    <string name="notification_new_post">Nueva publicación</string>
+    <string name="notification_new_event">Nuevo evento</string>
     <string name="link_open_failed">No se pudo abrir el enlace</string>
     <string name="action_adding_calendar">Agregando al calendario...</string>
     <string name="action_back">Volver</string>

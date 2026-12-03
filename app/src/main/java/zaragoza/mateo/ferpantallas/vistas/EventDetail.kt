@@ -35,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -84,6 +85,7 @@ private fun Event.timeLabel(): String {
 fun EventDetailScreen(
     eventId: Int,
     onBack: () -> Unit,
+    documentId: String? = null,
     viewModel: EventVM = viewModel()
 ) {
     val context = LocalContext.current
@@ -91,7 +93,15 @@ fun EventDetailScreen(
     val events by viewModel.events.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
-    val event = events.firstOrNull { it.id == eventId }
+    val event = events.firstOrNull {
+        documentId != null && it.documentId == documentId || it.id == eventId
+    }
+
+    LaunchedEffect(documentId) {
+        if (documentId != null && events.none { it.documentId == documentId }) {
+            viewModel.refresh()
+        }
+    }
 
     if (event == null && isLoading) {
         LoadingMessage(onBack = onBack)

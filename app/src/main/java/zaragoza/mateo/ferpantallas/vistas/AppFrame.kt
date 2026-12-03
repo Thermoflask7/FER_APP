@@ -45,6 +45,8 @@ import zaragoza.mateo.ferpantallas.viewmodels.AboutYouViewModel
 fun AppFrame(
     openPostDocumentId: String? = null,
     onOpenPostHandled: () -> Unit = {},
+    openEventDocumentId: String? = null,
+    onOpenEventHandled: () -> Unit = {},
     settingsViewModel: SettingsViewModel = viewModel(),
     aboutYouViewModel: AboutYouViewModel = viewModel(),
 ) {
@@ -62,6 +64,7 @@ fun AppFrame(
     var eventId by rememberSaveable { mutableIntStateOf(-1) }
     var detailOrigin by rememberSaveable { mutableStateOf(Destination.FEED.name) }
     var postDocumentId by rememberSaveable { mutableStateOf<String?>(null) }
+    var eventDocumentId by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(openPostDocumentId, aboutYouViewModel.welcomeCompleted) {
         android.util.Log.d("FCM", "3. AppFrame effect id=$openPostDocumentId welcome=${aboutYouViewModel.welcomeCompleted}")
@@ -71,6 +74,16 @@ fun AppFrame(
             postDocumentId = openPostDocumentId
             destination = Destination.POST_DETAIL
             onOpenPostHandled()
+        }
+    }
+
+    LaunchedEffect(openEventDocumentId, aboutYouViewModel.welcomeCompleted) {
+        if (openEventDocumentId != null && aboutYouViewModel.welcomeCompleted) {
+            detailOrigin = Destination.FEED.name
+            eventId = -1
+            eventDocumentId = openEventDocumentId
+            destination = Destination.EVENT_DETAIL
+            onOpenEventHandled()
         }
     }
 
@@ -134,6 +147,7 @@ fun AppFrame(
                         onEventClick = { id ->
                             detailOrigin = Destination.FEED.name
                             eventId = id
+                            eventDocumentId = null
                             destination = Destination.EVENT_DETAIL
                         },
                     )
@@ -148,6 +162,7 @@ fun AppFrame(
                         onEventClick = { id ->
                             detailOrigin = Destination.LIKED.name
                             eventId = id
+                            eventDocumentId = null
                             destination = Destination.EVENT_DETAIL
                         },
                     )
@@ -158,6 +173,7 @@ fun AppFrame(
                     )
                     Destination.EVENT_DETAIL -> EventDetailScreen(
                         eventId = eventId,
+                        documentId = eventDocumentId,
                         onBack = { destination = Destination.valueOf(detailOrigin) },
                     )
                     Destination.PREGUNTAS -> Faq()

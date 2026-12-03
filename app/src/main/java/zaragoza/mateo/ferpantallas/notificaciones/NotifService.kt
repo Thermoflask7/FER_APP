@@ -17,9 +17,14 @@ import zaragoza.mateo.ferpantallas.R
 class NotifService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         android.util.Log.d("FCM", "1. Service received data=${message.data} notif=${message.notification?.title}")
-        val title = message.data["title"] ?: message.notification?.title ?: "Nueva publicación"
+        val postId = message.data["postId"]
+        val eventId = message.data["eventId"]
+        val defaultTitle = getString(
+            if (eventId != null) R.string.notification_new_event else R.string.notification_new_post,
+        )
+        val title = message.data["title"] ?: message.notification?.title ?: defaultTitle
         val body = message.data["body"] ?: message.notification?.body ?: ""
-        showNotification(this, title, body, message.data["postId"])
+        showNotification(this, title, body, postId, eventId)
     }
 
     companion object {
@@ -34,14 +39,21 @@ class NotifService : FirebaseMessagingService() {
             }
         }
 
-        fun showNotification(context: Context, title: String, body: String, postId: String?) {
+        fun showNotification(
+            context: Context,
+            title: String,
+            body: String,
+            postId: String?,
+            eventId: String? = null,
+        ) {
             val intent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra("postId", postId)
+                putExtra("eventId", eventId)
             }
             val pending = PendingIntent.getActivity(
                 context,
-                postId.hashCode(),
+                (eventId ?: postId).hashCode(),
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
